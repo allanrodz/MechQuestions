@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mechanical Reasoning Trainer</title>
+  <style>
+    :root {
+      --bg: #eef2ff;
+      --panel: #ffffff;
+      --ink: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --amber-bg: #fef3c7;
+      --shadow: 0 22px 70px rgba(79, 70, 229, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(79, 70, 229, 0.22), transparent 34rem),
+        linear-gradient(135deg, #f8fafc 0%, var(--bg) 100%);
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #111827 0%, #312e81 62%, #4338ca 100%);
+      color: white;
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero:after {
+      content: "";
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      right: -120px;
+      top: -120px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+    }
+
+    .hero-content { position: relative; z-index: 1; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 13px;
+      letter-spacing: 0.03em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 54px);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      max-width: 820px;
+      margin: 16px 0 0;
+      color: #dbeafe;
+      font-size: 17px;
+      line-height: 1.65;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 335px;
+      gap: 22px;
+      margin-top: 22px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .quiz-card { padding: 24px; }
+
+    .side-card {
+      padding: 20px;
+      height: fit-content;
+      position: sticky;
+      top: 20px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: 750;
+      font-size: 13px;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    select, button { font: inherit; }
+
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 14px;
+      padding: 11px 12px;
+      color: #111827;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    .progress-wrap {
+      height: 11px;
+      background: #e0e7ff;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 14px 0 10px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4f46e5, #06b6d4);
+      border-radius: 999px;
+      transition: width 240ms ease;
+    }
+
+    .timer-wrap {
+      height: 8px;
+      background: #fee2e2;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0 0 18px;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #16a34a, #f59e0b, #dc2626);
+      border-radius: 999px;
+      transition: width 300ms linear;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      font-weight: 750;
+      font-size: 13px;
+    }
+
+    .timer-badge {
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .question-id {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .question-title {
+      margin: 0 0 16px;
+      font-size: clamp(21px, 3vw, 30px);
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+    }
+
+    .diagram {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+      border-radius: 22px;
+      padding: 8px;
+      min-height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .diagram svg {
+      width: 100%;
+      height: auto;
+      max-height: 360px;
+      display: block;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 15px 16px;
+      background: white;
+      color: #111827;
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: #a5b4fc;
+      background: #f8fafc;
+    }
+
+    .option-btn:disabled { cursor: default; }
+
+    .option-letter {
+      flex: 0 0 auto;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #eef2ff;
+      color: #3730a3;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .option-btn.correct {
+      border-color: rgba(22, 163, 74, 0.5);
+      background: var(--green-bg);
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--green);
+      color: white;
+    }
+
+    .option-btn.incorrect {
+      border-color: rgba(220, 38, 38, 0.5);
+      background: var(--red-bg);
+    }
+
+    .option-btn.incorrect .option-letter {
+      background: var(--red);
+      color: white;
+    }
+
+    .option-btn.reveal-correct {
+      border-color: rgba(22, 163, 74, 0.35);
+      background: #f0fdf4;
+    }
+
+    .explanation {
+      margin-top: 16px;
+      border: 1px solid #fde68a;
+      background: var(--amber-bg);
+      border-radius: 18px;
+      padding: 16px;
+      line-height: 1.65;
+    }
+
+    .explanation strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 15px;
+      padding: 12px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 120ms ease, opacity 120ms ease, background 120ms ease;
+    }
+
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+
+    .btn-secondary {
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: #4b5563;
+      border: 1px solid var(--line);
+    }
+
+    .stats {
+      display: grid;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+    }
+
+    .stat span:first-child {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat span:last-child {
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .concept-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+      max-height: 360px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .concept-chip {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: #374151;
+      border: 1px solid var(--line);
+      font-size: 14px;
+    }
+
+    .final-card {
+      text-align: center;
+      padding: 40px 18px;
+    }
+
+    .final-score {
+      font-size: clamp(48px, 8vw, 86px);
+      font-weight: 950;
+      letter-spacing: -0.06em;
+      margin: 8px 0;
+      color: #312e81;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+      .side-card { position: static; }
+      .controls { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .controls { grid-template-columns: 1fr; }
+      .nav-row { flex-direction: column; align-items: stretch; }
+      .nav-row > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <div class="hero-content">
+        <div class="eyebrow">⚙️ Local app · 100 original questions · Timer included</div>
+        <h1>Mechanical Reasoning Trainer</h1>
+        <p class="subtitle">
+          Practice mechanics with instant feedback, fully code-rendered SVG diagrams, a timer, and a broader original question bank covering levers, gears, pulleys, fluids, inertia, ramps, friction, springs, belts, stability, work, and power.
+        </p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <main class="card quiz-card" aria-live="polite">
+        <section id="quizArea">
+          <div class="controls">
+            <div>
+              <label for="conceptFilter">Concept</label>
+              <select id="conceptFilter"></select>
+            </div>
+            <div>
+              <label for="questionCount">Quiz length</label>
+              <select id="questionCount"></select>
+            </div>
+            <div>
+              <label for="timerMode">Timer</label>
+              <select id="timerMode">
+                <option value="0">Untimed</option>
+                <option value="30">30 seconds/question</option>
+                <option value="45">45 seconds/question</option>
+                <option value="60" selected>60 seconds/question</option>
+                <option value="90">90 seconds/question</option>
+              </select>
+            </div>
+            <div>
+              <label for="orderMode">Order</label>
+              <select id="orderMode">
+                <option value="shuffle" selected>Shuffle</option>
+                <option value="ordered">Ordered</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="progress-wrap" aria-label="Quiz progress">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+
+          <div id="timerWrap" class="timer-wrap" aria-label="Timer progress">
+            <div id="timerBar" class="timer-bar"></div>
+          </div>
+
+          <div class="meta-row">
+            <span id="conceptBadge" class="badge"></span>
+            <span id="timerBadge" class="badge timer-badge"></span>
+            <span id="questionCounter" class="question-id"></span>
+            <span id="questionId" class="question-id"></span>
+          </div>
+
+          <h2 id="questionText" class="question-title"></h2>
+          <div id="diagram" class="diagram"></div>
+          <div id="options" class="options"></div>
+
+          <div id="explanation" class="explanation hidden"></div>
+
+          <div class="nav-row">
+            <button id="restartBtn" class="btn btn-ghost" type="button">Restart Quiz</button>
+            <div>
+              <button id="prevBtn" class="btn btn-secondary" type="button">Previous</button>
+              <button id="nextBtn" class="btn btn-primary" type="button">Next Question</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="finalArea" class="final-card hidden">
+          <div id="finalBadge" class="badge" style="margin: 0 auto 12px; width: fit-content;">Quiz complete</div>
+          <h2 class="question-title">Your result</h2>
+          <div id="finalScore" class="final-score"></div>
+          <p id="finalMessage" class="small-note"></p>
+          <button id="finalRestartBtn" class="btn btn-primary" type="button" style="margin-top: 18px;">Restart Quiz</button>
+        </section>
+      </main>
+
+      <aside class="card side-card">
+        <h3 style="margin: 0 0 8px;">Practice dashboard</h3>
+        <p class="small-note" style="margin: 0;">
+          The timer is total quiz time: selected questions × seconds per question.
+        </p>
+
+        <div class="stats">
+          <div class="stat"><span>Question bank</span><span id="bankSize">0</span></div>
+          <div class="stat"><span>Answered</span><span id="answeredCount">0</span></div>
+          <div class="stat"><span>Correct</span><span id="correctCount">0</span></div>
+          <div class="stat"><span>Accuracy</span><span id="accuracy">0%</span></div>
+          <div class="stat"><span>Time left</span><span id="timeLeft">--:--</span></div>
+        </div>
+
+        <h4 style="margin: 16px 0 0;">Questions by concept</h4>
+        <div id="conceptBreakdown" class="concept-list"></div>
+
+        <p class="small-note" style="margin-top: 16px;">
+          To add more questions, add another factory function or push new objects into <code>questionBank</code> with id, concept, questionText, options, correctOptionIndex, explanation, and svgString.
+        </p>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    const CONCEPTS = {
+      LEVERS: "Levers & Torque",
+      GEARS: "Gears & Rotation",
+      PULLEYS: "Pulleys",
+      FLUIDS: "Fluids & Pressure",
+      INERTIA: "Gravity & Inertia",
+      RAMPS: "Inclined Planes & Friction",
+      SPRINGS: "Springs & Elasticity",
+      WHEELS: "Wheels, Axles & Belts",
+      STABILITY: "Stability & Center of Mass",
+      ENERGY: "Work, Power & Simple Machines"
+    };
+
+    const letters = ["A", "B", "C", "D"];
+
+    function round1(value) {
+      return Math.round(value * 10) / 10;
+    }
+
+    function round2(value) {
+      return Math.round(value * 100) / 100;
+    }
+
+    function fmt(value) {
+      return Number.isInteger(value) ? String(value) : String(round1(value));
+    }
+
+    function opposite(direction) {
+      return direction === "clockwise" ? "counterclockwise" : "clockwise";
+    }
+
+    function rotateOptions(correct, wrongs, seed) {
+      const raw = [correct, ...wrongs.slice(0, 3)];
+      const rotation = seed % raw.length;
+      const options = [...raw.slice(rotation), ...raw.slice(0, rotation)];
+      return {
+        options,
+        correctOptionIndex: options.indexOf(correct)
+      };
+    }
+
+    function numericOptionPack(value, unit, seed, multipliers = [0.5, 1.5, 2]) {
+      const correct = `${fmt(value)} ${unit}`;
+      const wrongs = multipliers.map(m => `${fmt(round1(value * m))} ${unit}`);
+      return rotateOptions(correct, wrongs, seed);
+    }
+
+    function svgWrap(inner, viewBox = "0 0 680 330") {
+      return `
+        <svg viewBox="${viewBox}" role="img" aria-label="Mechanical diagram" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#1f2937" flood-opacity="0.16"/>
+            </filter>
+            <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#4f46e5" />
+            </marker>
+            <marker id="arrowDark" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#111827" />
+            </marker>
+          </defs>
+          ${inner}
+        </svg>`;
+    }
+
+    function baseSvgTitle(title, subtitle = "") {
+      return `
+        <rect x="0" y="0" width="680" height="330" fill="#f8fafc"/>
+        <text x="340" y="28" text-anchor="middle" font-size="16" font-weight="900" fill="#111827">${title}</text>
+        ${subtitle ? `<text x="340" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b">${subtitle}</text>` : ""}
+      `;
+    }
+
+    function drawLeverSVG(c) {
+      const pivotX = 340;
+      const beamY = 165;
+      const scale = 46;
+      const leftX = pivotX - (c.leftD || c.loadD || 2) * scale;
+      const rightX = pivotX + (c.rightD || c.effortD || 2) * scale;
+
+      return svgWrap(`
+        ${baseSvgTitle("Lever and torque comparison", "Moment = force × distance from pivot")}
+        <line x1="70" y1="${beamY}" x2="610" y2="${beamY}" stroke="#111827" stroke-width="12" stroke-linecap="round"/>
+        <polygon points="${pivotX},${beamY + 8} ${pivotX - 38},${beamY + 88} ${pivotX + 38},${beamY + 88}" fill="#64748b" filter="url(#softShadow)"/>
+        <text x="${pivotX}" y="${beamY + 113}" text-anchor="middle" font-size="14" font-weight="900" fill="#334155">Pivot</text>
+
+        <rect x="${leftX - 42}" y="${beamY - 122}" width="84" height="48" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
+        <text x="${leftX}" y="${beamY - 93}" text-anchor="middle" font-size="15" font-weight="900" fill="#991b1b">${fmt(c.leftF || c.loadF)} N</text>
+        <path d="M${leftX} ${beamY - 72} V${beamY - 8}" stroke="#dc2626" stroke-width="4" marker-end="url(#arrowDark)"/>
+        <path d="M${leftX} ${beamY + 28} L${pivotX} ${beamY + 28}" stroke="#991b1b" stroke-width="3" marker-end="url(#arrowDark)"/>
+        <text x="${(leftX + pivotX) / 2}" y="${beamY + 52}" text-anchor="middle" font-size="14" font-weight="800" fill="#991b1b">${fmt(c.leftD || c.loadD)} m</text>
+
+        <rect x="${rightX - 42}" y="${beamY - 122}" width="84" height="48" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+        <text x="${rightX}" y="${beamY - 93}" text-anchor="middle" font-size="15" font-weight="900" fill="#1e3a8a">${c.rightF ? fmt(c.rightF) + " N" : "? N"}</text>
+        <path d="M${rightX} ${beamY - 72} V${beamY - 8}" stroke="#2563eb" stroke-width="4" marker-end="url(#arrowDark)"/>
+        <path d="M${rightX} ${beamY + 28} L${pivotX} ${beamY + 28}" stroke="#1e3a8a" stroke-width="3" marker-end="url(#arrowDark)"/>
+        <text x="${(rightX + pivotX) / 2}" y="${beamY + 52}" text-anchor="middle" font-size="14" font-weight="800" fill="#1e3a8a">${fmt(c.rightD || c.effortD)} m</text>
+      `);
+    }
+
+    function drawGearSVG(c) {
+      const count = c.count || 3;
+      const startX = count === 4 ? 155 : 185;
+      const spacing = count === 4 ? 125 : 155;
+      const y = 158;
+      let gears = "";
+
+      for (let i = 0; i < count; i++) {
+        const r = 43 + ((c.teeth?.[i] || 24) % 5) * 3;
+        const x = startX + i * spacing;
+        let teeth = "";
+        for (let j = 0; j < 16; j++) {
+          const a = (Math.PI * 2 * j) / 16;
+          teeth += `<line x1="${x + Math.cos(a) * r}" y1="${y + Math.sin(a) * r}" x2="${x + Math.cos(a) * (r + 13)}" y2="${y + Math.sin(a) * (r + 13)}" stroke="#475569" stroke-width="5" stroke-linecap="round"/>`;
+        }
+        gears += `
+          <g filter="url(#softShadow)">
+            ${teeth}
+            <circle cx="${x}" cy="${y}" r="${r}" fill="${["#dbeafe", "#ede9fe", "#dcfce7", "#fef3c7"][i]}" stroke="#334155" stroke-width="5"/>
+            <circle cx="${x}" cy="${y}" r="12" fill="#f8fafc" stroke="#334155" stroke-width="4"/>
+            <line x1="${x - r * 0.58}" y1="${y}" x2="${x + r * 0.58}" y2="${y}" stroke="#334155" stroke-width="4"/>
+            <line x1="${x}" y1="${y - r * 0.58}" x2="${x}" y2="${y + r * 0.58}" stroke="#334155" stroke-width="4"/>
+            <text x="${x}" y="${y + r + 42}" text-anchor="middle" font-size="15" font-weight="900" fill="#111827">${String.fromCharCode(65 + i)}</text>
+            <text x="${x}" y="${y + r + 60}" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">${c.teeth?.[i] || 24} teeth</text>
+          </g>`;
+      }
+
+      const arrowPath = c.firstDirection === "counterclockwise"
+        ? `M220 76 C168 48 118 72 116 122`
+        : `M116 76 C168 48 220 72 222 122`;
+
+      return svgWrap(`
+        ${baseSvgTitle("Meshed gear train", "Each gear contact reverses rotation")}
+        ${gears}
+        <path d="${arrowPath}" fill="none" stroke="#4f46e5" stroke-width="5" marker-end="url(#arrow)"/>
+        <text x="170" y="76" text-anchor="middle" font-size="13" font-weight="900" fill="#3730a3">A starts ${c.firstDirection}</text>
+      `);
+    }
+
+    function pulleySystem(x, y, segments, label, load) {
+      const blockY = y + 150;
+      const spacing = 22;
+      let ropes = "";
+
+      for (let i = 0; i < segments; i++) {
+        const offset = (i - (segments - 1) / 2) * spacing;
+        ropes += `<line x1="${x + offset}" y1="${y + 26}" x2="${x + offset}" y2="${blockY - 34}" stroke="#334155" stroke-width="4"/>`;
+      }
+
+      return `
+        <g>
+          <text x="${x}" y="${y - 25}" text-anchor="middle" font-size="18" font-weight="900" fill="#111827">${label}</text>
+          <rect x="${x - 78}" y="${y - 8}" width="156" height="16" rx="8" fill="#334155"/>
+          <circle cx="${x}" cy="${y + 38}" r="30" fill="#e0e7ff" stroke="#3730a3" stroke-width="5"/>
+          ${segments > 1 ? `<circle cx="${x}" cy="${blockY - 40}" r="30" fill="#dcfce7" stroke="#166534" stroke-width="5"/>` : ""}
+          ${ropes}
+          <path d="M${x + 60} ${y + 28} V${blockY - 10}" stroke="#4f46e5" stroke-width="4" fill="none" marker-end="url(#arrow)"/>
+          <rect x="${x - 55}" y="${blockY - 8}" width="110" height="54" rx="10" fill="#fef3c7" stroke="#92400e" stroke-width="4" filter="url(#softShadow)"/>
+          <text x="${x}" y="${blockY + 25}" text-anchor="middle" font-size="16" font-weight="900" fill="#78350f">${load} N</text>
+          <text x="${x}" y="${blockY + 72}" text-anchor="middle" font-size="13" font-weight="800" fill="#64748b">${segments} supporting segment${segments === 1 ? "" : "s"}</text>
+        </g>`;
+    }
+
+    function drawPulleySVG(c) {
+      return svgWrap(`
+        ${baseSvgTitle("Pulley mechanical advantage", "More supporting rope segments reduce effort but require more rope travel")}
+        ${pulleySystem(210, 88, c.aSeg || c.segments, "Setup A", c.load)}
+        ${pulleySystem(480, 88, c.bSeg || Math.max(1, (c.segments || 2) - 1), "Setup B", c.load)}
+      `);
+    }
+
+    function drawFluidSVG(c) {
+      const bottom = 282;
+      const scale = 4.6;
+      const heights = [c.hA || 20, c.hB || 32, c.hC || 44];
+      const colors = ["#0f766e", "#7c3aed", "#dc2626"];
+      const labels = ["A", "B", "C"];
+      let outlets = "";
+
+      heights.forEach((h, idx) => {
+        const y = bottom - h * scale;
+        const x2 = 315 + idx * 105;
+        outlets += `
+          <line x1="225" y1="${y}" x2="${x2}" y2="${y}" stroke="${colors[idx]}" stroke-width="10" stroke-linecap="round"/>
+          <rect x="${x2}" y="${y - 24}" width="70" height="72" rx="10" fill="${["#ccfbf1", "#ede9fe", "#fee2e2"][idx]}" stroke="${colors[idx]}" stroke-width="4"/>
+          <text x="${x2 + 35}" y="${y + 20}" text-anchor="middle" font-size="22" font-weight="900" fill="${colors[idx]}">${labels[idx]}</text>
+          <text x="${(225 + x2) / 2}" y="${y - 12}" text-anchor="middle" font-size="13" font-weight="800" fill="${colors[idx]}">${h} cm</text>
+        `;
+      });
+
+      return svgWrap(`
+        ${baseSvgTitle("Fluid height and pressure", "Water reaches the lowest available opening first")}
+        <rect x="75" y="62" width="150" height="220" rx="12" fill="#eff6ff" stroke="#1e40af" stroke-width="4"/>
+        <rect x="82" y="226" width="136" height="48" rx="8" fill="#93c5fd" opacity="0.58"/>
+        <text x="150" y="306" text-anchor="middle" font-size="14" font-weight="900" fill="#1e3a8a">central tank</text>
+        ${outlets}
+        <path d="M45 282 V64" stroke="#334155" stroke-width="3" marker-end="url(#arrowDark)"/>
+        <text x="27" y="170" text-anchor="middle" transform="rotate(-90 27 170)" font-size="13" font-weight="800" fill="#334155">height</text>
+      `);
+    }
+
+    function drawInertiaSVG(c) {
+      const right = c.direction !== "left";
+      const vehicleX = right ? 230 : 300;
+      const arrowStart = right ? 170 : 510;
+      const arrowEnd = right ? 300 : 380;
+      const objectX = right ? 355 : 325;
+      const forwardEnd = right ? 530 : 140;
+      const backwardEnd = right ? 170 : 520;
+      const forwardC1 = right ? 410 : 275;
+      const forwardC2 = right ? 470 : 210;
+      const backwardC1 = right ? 300 : 380;
+      const backwardC2 = right ? 230 : 450;
+
+      return svgWrap(`
+        ${baseSvgTitle("Inertia and falling motion", "Horizontal motion continues while gravity pulls downward")}
+        <path d="M${arrowStart} 68 L${arrowEnd} 68" stroke="#4f46e5" stroke-width="5" marker-end="url(#arrow)"/>
+        <text x="340" y="72" text-anchor="middle" font-size="13" font-weight="900" fill="#3730a3">motion</text>
+        <rect x="${vehicleX}" y="105" width="180" height="62" rx="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="4" filter="url(#softShadow)"/>
+        <rect x="${vehicleX + 24}" y="82" width="80" height="38" rx="10" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="4"/>
+        <circle cx="${vehicleX + 42}" cy="177" r="18" fill="#111827"/>
+        <circle cx="${vehicleX + 140}" cy="177" r="18" fill="#111827"/>
+        <circle cx="${objectX}" cy="93" r="13" fill="#f97316" stroke="#9a3412" stroke-width="4"/>
+        <path d="M${objectX} 108 V285" stroke="#94a3b8" stroke-width="4" stroke-dasharray="8 8" fill="none"/>
+        <text x="${objectX + 18}" y="268" font-size="16" font-weight="900" fill="#64748b">A</text>
+        <path d="M${objectX} 108 C${forwardC1} 140 ${forwardC2} 200 ${forwardEnd} 285" stroke="#16a34a" stroke-width="5" stroke-dasharray="8 7" fill="none"/>
+        <text x="${forwardEnd}" y="268" font-size="16" font-weight="900" fill="#166534">B</text>
+        <path d="M${objectX} 108 C${backwardC1} 140 ${backwardC2} 200 ${backwardEnd} 285" stroke="#dc2626" stroke-width="5" stroke-dasharray="8 7" fill="none"/>
+        <text x="${backwardEnd}" y="268" font-size="16" font-weight="900" fill="#991b1b">C</text>
+      `);
+    }
+
+    function drawRampSVG(c) {
+      const angle = c.angle || 30;
+      const length = c.length || 6;
+      const height = c.height || round1(length * Math.sin(angle * Math.PI / 180));
+      const baseX = 130;
+      const baseY = 270;
+      const topX = 520;
+      const topY = 270 - height * 48;
+      return svgWrap(`
+        ${baseSvgTitle("Inclined plane and friction", "A ramp trades force for distance")}
+        <polygon points="${baseX},${baseY} ${topX},${topY} ${topX},${baseY}" fill="#e0e7ff" stroke="#3730a3" stroke-width="4" filter="url(#softShadow)"/>
+        <rect x="${baseX + 170}" y="${baseY - 54}" width="72" height="42" rx="8" fill="#fef3c7" stroke="#92400e" stroke-width="4" transform="rotate(-${angle} ${baseX + 206} ${baseY - 33})"/>
+        <path d="M${baseX + 190} ${baseY - 78} L${baseX + 255} ${baseY - 118}" stroke="#4f46e5" stroke-width="5" marker-end="url(#arrow)"/>
+        <text x="${baseX + 250}" y="${baseY - 124}" font-size="13" font-weight="900" fill="#3730a3">pull</text>
+        <text x="${(baseX + topX) / 2}" y="${baseY + 26}" text-anchor="middle" font-size="14" font-weight="900" fill="#3730a3">length ${fmt(length)} m</text>
+        <text x="${topX + 22}" y="${(topY + baseY) / 2}" font-size="14" font-weight="900" fill="#3730a3">height ${fmt(height)} m</text>
+        <text x="${baseX + 50}" y="${baseY - 12}" font-size="14" font-weight="900" fill="#334155">${angle}°</text>
+      `);
+    }
+
+    function drawSpringSVG(c) {
+      const kA = c.kA || c.k || 100;
+      const kB = c.kB || 180;
+      const xA = c.xA || c.x || 0.2;
+      const xB = c.xB || 0.15;
+
+      function spring(x, y, stretch, label, k, color) {
+        let path = `M${x} ${y}`;
+        for (let i = 0; i < 10; i++) {
+          const px = x + 26 + i * 18;
+          const py = y + (i % 2 === 0 ? -18 : 18);
+          path += ` L${px} ${py}`;
+        }
+        path += ` L${x + 220 + stretch * 120} ${y}`;
+        return `
+          <g>
+            <rect x="${x - 24}" y="${y - 38}" width="18" height="76" rx="4" fill="#334155"/>
+            <path d="${path}" fill="none" stroke="${color}" stroke-width="5" stroke-linejoin="round"/>
+            <rect x="${x + 220 + stretch * 120}" y="${y - 27}" width="78" height="54" rx="10" fill="#f8fafc" stroke="${color}" stroke-width="4" filter="url(#softShadow)"/>
+            <text x="${x + 259 + stretch * 120}" y="${y + 6}" text-anchor="middle" font-size="15" font-weight="900" fill="${color}">${label}</text>
+            <text x="${x + 110}" y="${y + 60}" text-anchor="middle" font-size="13" font-weight="800" fill="#64748b">k=${k} N/m, x=${fmt(label === "A" ? xA : xB)} m</text>
+          </g>`;
+      }
+
+      return svgWrap(`
+        ${baseSvgTitle("Spring force and stored energy", "Hooke's law: F = kx")}
+        ${spring(80, 130, xA, "A", kA, "#2563eb")}
+        ${spring(80, 240, xB, "B", kB, "#16a34a")}
+      `);
+    }
+
+    function drawWheelSVG(c) {
+      const openBelt = c.mode !== "crossed";
+      return svgWrap(`
+        ${baseSvgTitle("Wheels, axles, and belts", "Belts transmit motion; wheel-and-axle systems trade force and distance")}
+        <circle cx="220" cy="165" r="${c.rA || 68}" fill="#dbeafe" stroke="#1d4ed8" stroke-width="5" filter="url(#softShadow)"/>
+        <circle cx="460" cy="165" r="${c.rB || 42}" fill="#dcfce7" stroke="#166534" stroke-width="5" filter="url(#softShadow)"/>
+        <circle cx="220" cy="165" r="13" fill="#1d4ed8"/>
+        <circle cx="460" cy="165" r="13" fill="#166534"/>
+        ${openBelt
+          ? `<path d="M220 97 C300 70 380 80 460 123" stroke="#334155" stroke-width="8" fill="none"/>
+             <path d="M220 233 C300 260 380 250 460 207" stroke="#334155" stroke-width="8" fill="none"/>`
+          : `<path d="M220 97 C300 230 380 240 460 207" stroke="#334155" stroke-width="8" fill="none"/>
+             <path d="M220 233 C300 100 380 90 460 123" stroke="#334155" stroke-width="8" fill="none"/>`
+        }
+        <path d="M172 106 C210 70 260 88 270 130" stroke="#4f46e5" stroke-width="5" fill="none" marker-end="url(#arrow)"/>
+        <text x="220" y="275" text-anchor="middle" font-size="14" font-weight="900" fill="#1d4ed8">Wheel A</text>
+        <text x="460" y="275" text-anchor="middle" font-size="14" font-weight="900" fill="#166534">Wheel B</text>
+        <text x="340" y="62" text-anchor="middle" font-size="13" font-weight="900" fill="#64748b">${openBelt ? "Open belt" : "Crossed belt"}</text>
+      `);
+    }
+
+    function drawStabilitySVG(c) {
+      const xA = 170;
+      const xB = 470;
+      return svgWrap(`
+        ${baseSvgTitle("Stability and center of mass", "An object tips when its center of mass falls outside its base")}
+        <rect x="${xA - 60}" y="185" width="120" height="70" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="4" filter="url(#softShadow)"/>
+        <circle cx="${xA}" cy="${c.comYA || 145}" r="11" fill="#dc2626"/>
+        <line x1="${xA}" y1="${c.comYA || 145}" x2="${xA}" y2="274" stroke="#dc2626" stroke-width="3" stroke-dasharray="6 6"/>
+        <text x="${xA}" y="287" text-anchor="middle" font-size="14" font-weight="900" fill="#1d4ed8">Object A</text>
+
+        <rect x="${xB - 38}" y="130" width="76" height="125" rx="10" fill="#dcfce7" stroke="#166534" stroke-width="4" filter="url(#softShadow)"/>
+        <circle cx="${xB + (c.offsetB || 28)}" cy="${c.comYB || 118}" r="11" fill="#dc2626"/>
+        <line x1="${xB + (c.offsetB || 28)}" y1="${c.comYB || 118}" x2="${xB + (c.offsetB || 28)}" y2="274" stroke="#dc2626" stroke-width="3" stroke-dasharray="6 6"/>
+        <text x="${xB}" y="287" text-anchor="middle" font-size="14" font-weight="900" fill="#166534">Object B</text>
+
+        <line x1="70" y1="255" x2="610" y2="255" stroke="#334155" stroke-width="4"/>
+        <text x="340" y="312" text-anchor="middle" font-size="13" font-weight="800" fill="#64748b">Red dots mark center of mass. Dashed lines show vertical projection.</text>
+      `);
+    }
+
+    function drawEnergySVG(c) {
+      return svgWrap(`
+        ${baseSvgTitle("Work, power, and simple machines", "Work = force × distance; power = work ÷ time")}
+        <rect x="90" y="235" width="500" height="24" rx="12" fill="#334155"/>
+        <rect x="140" y="155" width="94" height="80" rx="12" fill="#fef3c7" stroke="#92400e" stroke-width="4" filter="url(#softShadow)"/>
+        <path d="M250 195 H430" stroke="#4f46e5" stroke-width="7" marker-end="url(#arrow)"/>
+        <text x="340" y="182" text-anchor="middle" font-size="16" font-weight="900" fill="#3730a3">${fmt(c.force || 100)} N</text>
+        <path d="M140 282 H${140 + (c.distance || 4) * 80}" stroke="#16a34a" stroke-width="5" marker-end="url(#arrow)"/>
+        <text x="300" y="308" text-anchor="middle" font-size="15" font-weight="900" fill="#166534">distance ${fmt(c.distance || 4)} m</text>
+        <text x="340" y="80" text-anchor="middle" font-size="14" font-weight="800" fill="#64748b">Same work can be done slowly or quickly. Faster work means greater power.</text>
+      `);
+    }
+
+    function createQuestion(prefix, concept, i, questionText, optionData, explanation, svgString) {
+      return {
+        id: `${prefix}-${String(i + 1).padStart(3, "0")}`,
+        concept,
+        questionText,
+        options: optionData.options,
+        correctOptionIndex: optionData.correctOptionIndex,
+        explanation,
+        svgString
+      };
+    }
+
+    function makeLeverQuestions() {
+      const cases = [
+        { type: "compare", leftF: 60, leftD: 1.5, rightF: 35, rightD: 2.4 },
+        { type: "compare", leftF: 45, leftD: 2.2, rightF: 70, rightD: 1.3 },
+        { type: "compare", leftF: 80, leftD: 1.2, rightF: 48, rightD: 2.0 },
+        { type: "force", loadF: 180, loadD: 0.4, effortD: 1.6 },
+        { type: "force", loadF: 240, loadD: 0.5, effortD: 2.0 },
+        { type: "force", loadF: 150, loadD: 0.8, effortD: 2.4 },
+        { type: "wheelbarrow", loadF: 320, loadD: 0.45, effortD: 1.8 },
+        { type: "wheelbarrow", loadF: 260, loadD: 0.6, effortD: 2.4 },
+        { type: "compare", leftF: 30, leftD: 3.0, rightF: 45, rightD: 2.0 },
+        { type: "compare", leftF: 95, leftD: 1.1, rightF: 38, rightD: 2.9 }
+      ];
+
+      return cases.map((c, i) => {
+        if (c.type === "compare") {
+          const leftM = round1(c.leftF * c.leftD);
+          const rightM = round1(c.rightF * c.rightD);
+          let correct = "The left side moves down.";
+          if (rightM > leftM) correct = "The right side moves down.";
+          if (rightM === leftM) correct = "The lever remains balanced.";
+
+          return createQuestion(
+            "LEV",
+            CONCEPTS.LEVERS,
+            i,
+            `A beam has a ${fmt(c.leftF)} N load ${fmt(c.leftD)} m left of the pivot and a ${fmt(c.rightF)} N load ${fmt(c.rightD)} m right of the pivot. What happens when released?`,
+            rotateOptions(correct, [
+              "The heavier load always moves down.",
+              "The longer side always moves down.",
+              "The side with the smaller turning moment moves down."
+            ], i),
+            `Compare moments around the pivot. Left moment = ${fmt(c.leftF)} × ${fmt(c.leftD)} = ${fmt(leftM)} N·m. Right moment = ${fmt(c.rightF)} × ${fmt(c.rightD)} = ${fmt(rightM)} N·m. The larger moment turns downward; equal moments balance.`,
+            drawLeverSVG(c)
+          );
+        }
+
+        const effort = round1((c.loadF * c.loadD) / c.effortD);
+        const wording = c.type === "wheelbarrow"
+          ? `A wheelbarrow load of ${fmt(c.loadF)} N acts ${fmt(c.loadD)} m from the wheel axle. The handles are ${fmt(c.effortD)} m from the axle. About how much upward force is needed at the handles to balance the load?`
+          : `A ${fmt(c.loadF)} N load is ${fmt(c.loadD)} m from a pivot. An effort is applied on the other side ${fmt(c.effortD)} m from the pivot. What effort force balances the lever?`;
+
+        return createQuestion(
+          "LEV",
+          CONCEPTS.LEVERS,
+          i,
+          wording,
+          numericOptionPack(effort, "N", i, [0.5, 1.25, 2]),
+          `For balance, clockwise moment equals counterclockwise moment. Required effort = load × load distance ÷ effort distance = ${fmt(c.loadF)} × ${fmt(c.loadD)} ÷ ${fmt(c.effortD)} = ${fmt(effort)} N.`,
+          drawLeverSVG(c)
+        );
+      });
+    }
+
+    function makeGearQuestions() {
+      const cases = [
+        { type: "direction", count: 3, firstDirection: "clockwise", teeth: [24, 36, 18] },
+        { type: "direction", count: 4, firstDirection: "clockwise", teeth: [20, 30, 40, 25] },
+        { type: "direction", count: 3, firstDirection: "counterclockwise", teeth: [18, 42, 30] },
+        { type: "direction", count: 4, firstDirection: "counterclockwise", teeth: [32, 16, 28, 44] },
+        { type: "speed", count: 2, firstDirection: "clockwise", teeth: [20, 40] },
+        { type: "speed", count: 2, firstDirection: "clockwise", teeth: [48, 24] },
+        { type: "speed", count: 2, firstDirection: "counterclockwise", teeth: [18, 54] },
+        { type: "speed", count: 2, firstDirection: "clockwise", teeth: [60, 20] },
+        { type: "idler", count: 3, firstDirection: "clockwise", teeth: [30, 45, 30] },
+        { type: "idler", count: 3, firstDirection: "counterclockwise", teeth: [36, 18, 36] }
+      ];
+
+      return cases.map((c, i) => {
+        if (c.type === "direction" || c.type === "idler") {
+          const meshes = c.count - 1;
+          const finalDirection = meshes % 2 === 0 ? c.firstDirection : opposite(c.firstDirection);
+          const lastGear = String.fromCharCode(64 + c.count);
+
+          return createQuestion(
+            "GEA",
+            CONCEPTS.GEARS,
+            i,
+            `Gear A rotates ${c.firstDirection}. There are ${c.count} meshed gears in a line. What direction does Gear ${lastGear} rotate?`,
+            rotateOptions(`${finalDirection}.`, [
+              `${opposite(finalDirection)}.`,
+              "It stops because the middle gear blocks motion.",
+              "The direction depends only on which gear has the most teeth."
+            ], i),
+            `Each direct gear mesh reverses direction. With ${c.count} gears, there are ${meshes} gear contacts. An even number of reversals gives the same direction as Gear A; an odd number gives the opposite direction.`,
+            drawGearSVG(c)
+          );
+        }
+
+        const rpmA = 120;
+        const rpmB = round1(rpmA * c.teeth[0] / c.teeth[1]);
+        const relation = rpmB > rpmA ? "faster" : "slower";
+
+        return createQuestion(
+          "GEA",
+          CONCEPTS.GEARS,
+          i,
+          `Gear A has ${c.teeth[0]} teeth and turns at ${rpmA} rpm. It meshes with Gear B, which has ${c.teeth[1]} teeth. How does Gear B rotate compared with Gear A?`,
+          rotateOptions(`Opposite direction and ${relation}, about ${fmt(rpmB)} rpm.`, [
+            `Same direction and ${relation}, about ${fmt(rpmB)} rpm.`,
+            "Opposite direction but always the same rpm.",
+            "Same direction and always the same rpm."
+          ], i),
+          `Meshed gears rotate in opposite directions. Speed is inversely proportional to tooth count, so Gear B speed = ${rpmA} × ${c.teeth[0]} ÷ ${c.teeth[1]} = ${fmt(rpmB)} rpm.`,
+          drawGearSVG(c)
+        );
+      });
+    }
+
+    function makePulleyQuestions() {
+      const cases = [
+        { type: "compare", load: 120, aSeg: 1, bSeg: 2 },
+        { type: "compare", load: 160, aSeg: 2, bSeg: 4 },
+        { type: "compare", load: 200, aSeg: 3, bSeg: 1 },
+        { type: "effort", load: 240, segments: 4 },
+        { type: "effort", load: 180, segments: 3 },
+        { type: "effort", load: 300, segments: 5 },
+        { type: "distance", load: 100, segments: 2, lift: 1.5 },
+        { type: "distance", load: 140, segments: 4, lift: 0.8 },
+        { type: "fixed", load: 220, segments: 1 },
+        { type: "compare", load: 260, aSeg: 5, bSeg: 2 }
+      ];
+
+      return cases.map((c, i) => {
+        if (c.type === "compare") {
+          const effortA = round1(c.load / c.aSeg);
+          const effortB = round1(c.load / c.bSeg);
+          const correct = effortA < effortB ? "Setup A requires less force." : effortB < effortA ? "Setup B requires less force." : "Both require the same force.";
+
+          return createQuestion(
+            "PUL",
+            CONCEPTS.PULLEYS,
+            i,
+            `Two frictionless pulley systems lift the same ${c.load} N load. Setup A has ${c.aSeg} supporting rope segment${c.aSeg === 1 ? "" : "s"}; Setup B has ${c.bSeg}. Which requires less effort?`,
+            rotateOptions(correct, [
+              "The setup with fewer rope segments requires less force.",
+              "Both always require the full load force.",
+              "The heavier-looking pulley requires less force."
+            ], i),
+            `Ignoring friction, effort is approximately load divided by the number of supporting rope segments. Setup A: ${c.load} ÷ ${c.aSeg} = ${fmt(effortA)} N. Setup B: ${c.load} ÷ ${c.bSeg} = ${fmt(effortB)} N.`,
+            drawPulleySVG(c)
+          );
+        }
+
+        if (c.type === "distance") {
+          const rope = round1(c.segments * c.lift);
+          return createQuestion(
+            "PUL",
+            CONCEPTS.PULLEYS,
+            i,
+            `A compound pulley has ${c.segments} supporting rope segments. If the load rises ${fmt(c.lift)} m, about how much rope must be pulled?`,
+            numericOptionPack(rope, "m", i, [0.5, 1.5, 2]),
+            `A pulley with ${c.segments} supporting segments reduces force by spreading the load, but the distance tradeoff is that you pull about ${c.segments} times as much rope. Rope pulled = ${c.segments} × ${fmt(c.lift)} = ${fmt(rope)} m.`,
+            drawPulleySVG(c)
+          );
+        }
+
+        if (c.type === "fixed") {
+          return createQuestion(
+            "PUL",
+            CONCEPTS.PULLEYS,
+            i,
+            `A single fixed pulley is attached to the ceiling and lifts a ${c.load} N load. Ignoring friction, what is the main advantage of this setup?`,
+            rotateOptions("It changes the direction of the pull, but does not reduce the force much.", [
+              "It cuts the required force in half.",
+              "It doubles the load automatically.",
+              "It removes the need for tension in the rope."
+            ], i),
+            `A single fixed pulley mostly changes the direction of the force. Since only one rope segment supports the load, the mechanical advantage is about 1, so the effort is roughly the load force.`,
+            drawPulleySVG(c)
+          );
+        }
+
+        const effort = round1(c.load / c.segments);
+        return createQuestion(
+          "PUL",
+          CONCEPTS.PULLEYS,
+          i,
+          `A frictionless pulley system has ${c.segments} supporting rope segments lifting a ${c.load} N load. What is the approximate effort force?`,
+          numericOptionPack(effort, "N", i, [0.5, 1.5, 2]),
+          `Effort = load ÷ supporting rope segments = ${c.load} ÷ ${c.segments} = ${fmt(effort)} N.`,
+          drawPulleySVG(c)
+        );
+      });
+    }
+
+    function makeFluidQuestions() {
+      const cases = [
+        { type: "outlet", hA: 18, hB: 32, hC: 25 },
+        { type: "outlet", hA: 40, hB: 15, hC: 28 },
+        { type: "outlet", hA: 27, hB: 37, hC: 12 },
+        { type: "pressure", hA: 12, hB: 28, hC: 44 },
+        { type: "pressure", hA: 36, hB: 20, hC: 10 },
+        { type: "hydraulic", smallArea: 4, largeArea: 20, inputForce: 50, hA: 16, hB: 28, hC: 40 },
+        { type: "hydraulic", smallArea: 5, largeArea: 25, inputForce: 80, hA: 18, hB: 30, hC: 42 },
+        { type: "equalLevel", hA: 24, hB: 24, hC: 24 },
+        { type: "outlet", hA: 22, hB: 44, hC: 29 },
+        { type: "pressure", hA: 14, hB: 42, hC: 33 }
+      ];
+
+      return cases.map((c, i) => {
+        if (c.type === "hydraulic") {
+          const output = round1(c.inputForce * c.largeArea / c.smallArea);
+          return createQuestion(
+            "FLU",
+            CONCEPTS.FLUIDS,
+            i,
+            `A hydraulic press has a small piston area of ${c.smallArea} cm² and a large piston area of ${c.largeArea} cm². If ${c.inputForce} N is applied to the small piston, what output force is produced on the large piston?`,
+            numericOptionPack(output, "N", i, [0.25, 0.5, 1.5]),
+            `In an ideal hydraulic system, pressure is transmitted through the fluid. Equal pressure means F₁/A₁ = F₂/A₂. Output force = ${c.inputForce} × ${c.largeArea} ÷ ${c.smallArea} = ${fmt(output)} N.`,
+            drawFluidSVG(c)
+          );
+        }
+
+        if (c.type === "pressure") {
+          const heights = [c.hA, c.hB, c.hC];
+          const maxHeight = Math.max(...heights);
+          const label = ["A", "B", "C"][heights.indexOf(maxHeight)];
+
+          return createQuestion(
+            "FLU",
+            CONCEPTS.FLUIDS,
+            i,
+            `Three holes are at depths represented by A=${c.hA} cm, B=${c.hB} cm, and C=${c.hC} cm below the water surface. Which hole has the greatest pressure?`,
+            rotateOptions(`Hole ${label}.`, [
+              "The topmost hole.",
+              "All holes have the same pressure because the tank is connected.",
+              "The smallest hole, regardless of depth."
+            ], i),
+            `Fluid pressure increases with depth. The deepest point has the greatest pressure. Here the largest depth is ${maxHeight} cm, so Hole ${label} has the greatest pressure.`,
+            drawFluidSVG(c)
+          );
+        }
+
+        if (c.type === "equalLevel") {
+          return createQuestion(
+            "FLU",
+            CONCEPTS.FLUIDS,
+            i,
+            `Three open containers are connected at the bottom and contain the same liquid. After the liquid stops moving, what happens to the final water levels?`,
+            rotateOptions("The levels become equal in all connected open containers.", [
+              "The widest container has the highest level.",
+              "The narrowest container has the highest level.",
+              "The levels depend only on the pipe length."
+            ], i),
+            `Connected open containers holding the same liquid settle to the same level because pressure at the same depth must balance throughout the connected fluid.`,
+            drawFluidSVG(c)
+          );
+        }
+
+        const minHeight = Math.min(c.hA, c.hB, c.hC);
+        const labels = ["A", "B", "C"];
+        const lowest = [c.hA, c.hB, c.hC].indexOf(minHeight);
+        return createQuestion(
+          "FLU",
+          CONCEPTS.FLUIDS,
+          i,
+          `Water is poured into an empty central tank. Outlet A is ${c.hA} cm high, B is ${c.hB} cm high, and C is ${c.hC} cm high. Which container receives water first?`,
+          rotateOptions(`Container ${labels[lowest]}.`, [
+            "The container connected by the longest pipe.",
+            "The container with the highest outlet.",
+            "All containers fill at exactly the same time."
+          ], i),
+          `Water reaches the lowest outlet first. The lowest outlet height is ${minHeight} cm, so Container ${labels[lowest]} starts filling before the higher outlets.`,
+          drawFluidSVG(c)
+        );
+      });
+    }
+
+    function makeInertiaQuestions() {
+      const cases = [
+        { type: "drop", object: "toolbox", vehicle: "truck", speed: 8, direction: "right" },
+        { type: "drop", object: "bolt", vehicle: "rail cart", speed: 5, direction: "left" },
+        { type: "tube", direction: "right" },
+        { type: "tube", direction: "left" },
+        { type: "brake", vehicle: "bus" },
+        { type: "accelerate", vehicle: "train" },
+        { type: "projectile", speedA: 4, speedB: 12 },
+        { type: "projectile", speedA: 7, speedB: 18 },
+        { type: "coin", vehicle: "table card" },
+        { type: "turn", vehicle: "car" }
+      ];
+
+      return cases.map((c, i) => {
+        if (c.type === "drop") {
+          const dirText = c.direction === "right" ? "left to right" : "right to left";
+          return createQuestion(
+            "INE",
+            CONCEPTS.INERTIA,
+            i,
+            `A ${c.object} is released from a ${c.vehicle} moving steadily ${dirText} at ${c.speed} m/s. Ignoring air resistance, what path does a ground observer see?`,
+            rotateOptions(`It continues moving ${dirText} while curving downward.`, [
+              "It drops straight down from the release point.",
+              "It immediately moves backward while falling.",
+              "It floats briefly, then falls vertically."
+            ], i),
+            `At release, the object already has the vehicle's horizontal velocity. With air resistance ignored, gravity changes only the vertical motion, so the object continues horizontally while falling.`,
+            drawInertiaSVG(c)
+          );
+        }
+
+        if (c.type === "tube") {
+          const direction = c.direction === "right" ? "to the right" : "to the left";
+          return createQuestion(
+            "INE",
+            CONCEPTS.INERTIA,
+            i,
+            `A ball exits the end of a curved tube. Once it leaves the tube, which direction does it initially follow?`,
+            rotateOptions(`It follows the straight tangent direction ${direction} from the exit.`, [
+              "It keeps following the old curved path.",
+              "It instantly drops straight down with no horizontal motion.",
+              "It reverses toward the center of the curve."
+            ], i),
+            `The tube can force the ball to curve only while the ball is inside. Once it exits, inertia carries it along the straight tangent direction at the exit, while gravity pulls downward.`,
+            drawInertiaSVG(c)
+          );
+        }
+
+        if (c.type === "brake") {
+          return createQuestion(
+            "INE",
+            CONCEPTS.INERTIA,
+            i,
+            `A standing passenger lurches forward when a bus brakes suddenly. Which principle best explains this?`,
+            rotateOptions("The passenger's body tends to keep moving forward due to inertia.", [
+              "Gravity suddenly becomes stronger.",
+              "The bus pushes the passenger forward with a new forward force.",
+              "The passenger loses mass for a moment."
+            ], i),
+            `Newton's first law says an object in motion tends to remain in motion unless acted on by a net external force. The bus slows, but the passenger's body tends to continue forward.`,
+            drawInertiaSVG({ direction: "right" })
+          );
+        }
+
+        if (c.type === "accelerate") {
+          return createQuestion(
+            "INE",
+            CONCEPTS.INERTIA,
+            i,
+            `A train starts moving forward suddenly. A loose bag on the floor appears to slide backward relative to the train. Why?`,
+            rotateOptions("The bag tends to remain at rest while the train accelerates forward.", [
+              "The bag is pulled backward by gravity.",
+              "The bag becomes heavier.",
+              "The train creates a backward wind force inside the carriage."
+            ], i),
+            `Because of inertia, the bag resists changes in motion. As the train accelerates forward, the bag initially tends to keep its previous state of rest, so relative to the train it appears to move backward.`,
+            drawInertiaSVG({ direction: "right" })
+          );
+        }
+
+        if (c.type === "projectile") {
+          return createQuestion(
+            "INE",
+            CONCEPTS.INERTIA,
+            i,
+            `Two balls roll horizontally off the same table at the same time. Ball A leaves at ${c.speedA} m/s and Ball B at ${c.speedB} m/s. Ignoring air resistance, which hits the ground first?`,
+            rotateOptions("They hit at the same time.", [
+              "Ball A hits first because it moves slower.",
+              "Ball B hits first because it moves faster.",
+              "The heavier ball always hits first."
+            ], i),
+            `Horizontal speed does not change the vertical falling time when air resistance is ignored. Both balls have the same vertical drop and the same vertical acceleration due to gravity, so they hit at the same time.`,
+            drawInertiaSVG({ direction: "right" })
+          );
+        }
+
+        if (c.type === "coin") {
+          return createQuestion(
+            "INE",
+            CONCEPTS.INERTIA,
+            i,
+            `A card is flicked quickly from under a coin resting on a glass. Why does the coin mostly drop into the glass?`,
+            rotateOptions("The coin tends to remain at rest, then gravity pulls it downward.", [
+              "The coin is magnetically attracted into the glass.",
+              "The card gives the coin a strong sideways push.",
+              "The glass creates upward suction."
+            ], i),
+            `The quick flick gives little time for friction to move the coin sideways. Due to inertia, the coin tends to stay where it is; once unsupported, gravity pulls it down.`,
+            drawInertiaSVG({ direction: "right" })
+          );
+        }
+
+        return createQuestion(
+          "INE",
+          CONCEPTS.INERTIA,
+          i,
+          `A car turns sharply left. Loose objects inside tend to slide toward the right side of the car. What is the best explanation?`,
+          rotateOptions("The objects tend to continue in their original straight-line motion.", [
+            "The objects are pushed outward by gravity.",
+            "The right side of the car has less friction automatically.",
+            "The objects choose the shortest path."
+          ], i),
+          `Inertia makes objects resist changes in direction. As the car turns left, loose objects tend to continue straight, so relative to the car they appear to slide right.`,
+          drawInertiaSVG({ direction: "right" })
+        );
+      });
+    }
+
+    function makeRampQuestions() {
+      const cases = [
+        { type: "ma", length: 6, height: 2, angle: 20, load: 300 },
+        { type: "ma", length: 8, height: 2, angle: 15, load: 400 },
+        { type: "force", length: 5, height: 1, angle: 12, load: 250 },
+        { type: "force", length: 10, height: 2.5, angle: 18, load: 500 },
+        { type: "frictionDir", angle: 30 },
+        { type: "normal", angle: 15 },
+        { type: "normal", angle: 45 },
+        { type: "compareRamp", length: 4, height: 1, angle: 15 },
+        { type: "compareRamp", length: 9, height: 3, angle: 25 },
+        { type: "frictionNeed", angle: 35 }
+      ];
+
+      return cases.map((c, i) => {
+        if (c.type === "ma") {
+          const ma = round1(c.length / c.height);
+          return createQuestion(
+            "RMP",
+            CONCEPTS.RAMPS,
+            i,
+            `An ideal ramp is ${fmt(c.length)} m long and raises a load by ${fmt(c.height)} m. What is the ideal mechanical advantage?`,
+            numericOptionPack(ma, "", i, [0.5, 1.5, 2]),
+            `For an ideal ramp, mechanical advantage is ramp length divided by vertical height. MA = ${fmt(c.length)} ÷ ${fmt(c.height)} = ${fmt(ma)}.`,
+            drawRampSVG(c)
+          );
+        }
+
+        if (c.type === "force") {
+          const force = round1(c.load * c.height / c.length);
+          return createQuestion(
+            "RMP",
+            CONCEPTS.RAMPS,
+            i,
+            `Ignoring friction, what force is needed to push a ${c.load} N load up a ${fmt(c.length)} m ramp that rises ${fmt(c.height)} m?`,
+            numericOptionPack(force, "N", i, [0.5, 1.5, 2]),
+            `For an ideal ramp, input work equals output work. Force × ramp length = load × height. Force = ${c.load} × ${fmt(c.height)} ÷ ${fmt(c.length)} = ${fmt(force)} N.`,
+            drawRampSVG(c)
+          );
+        }
+
+        if (c.type === "frictionDir") {
+          return createQuestion(
+            "RMP",
+            CONCEPTS.RAMPS,
+            i,
+            `A block is sliding down a rough ramp. Which direction does kinetic friction act on the block?`,
+            rotateOptions("Up the ramp, opposite the sliding motion.", [
+              "Down the ramp, helping gravity.",
+              "Straight downward.",
+              "Perpendicular into the ramp."
+            ], i),
+            `Kinetic friction acts opposite the direction of relative motion. If the block slides down the ramp, friction acts up the ramp.`,
+            drawRampSVG(c)
+          );
+        }
+
+        if (c.type === "normal") {
+          const correct = c.angle === 15
+            ? "The normal force is larger on the 15° ramp than on a steeper ramp."
+            : "The normal force is smaller on the 45° ramp than on a gentler ramp.";
+          return createQuestion(
+            "RMP",
+            CONCEPTS.RAMPS,
+            i,
+            `A block rests on a ${c.angle}° ramp. Compared with a gentler ramp, how does increasing ramp angle affect the normal force?`,
+            rotateOptions(correct, [
+              "The normal force always equals the full weight.",
+              "The normal force becomes zero on every ramp.",
+              "The normal force depends only on the color of the surface."
+            ], i),
+            `The normal force is the component of weight perpendicular to the ramp. As the ramp becomes steeper, less of the weight presses into the surface, so the normal force decreases.`,
+            drawRampSVG(c)
+          );
+        }
+
+        if (c.type === "compareRamp") {
+          return createQuestion(
+            "RMP",
+            CONCEPTS.RAMPS,
+            i,
+            `Two ramps lift the same crate to the same height. Ramp A is short and steep. Ramp B is long and gentle. Ignoring friction, which ramp needs less push force?`,
+            rotateOptions("Ramp B, the longer and gentler ramp.", [
+              "Ramp A, because it has less distance.",
+              "Both require the same force.",
+              "Neither can reduce the force."
+            ], i),
+            `A longer ramp spreads the same lifting work over more distance, reducing the force needed. The tradeoff is that the crate must be pushed farther.`,
+            drawRampSVG(c)
+          );
+        }
+
+        return createQuestion(
+          "RMP",
+          CONCEPTS.RAMPS,
+          i,
+          `A crate rests on a ramp and does not slide. What force prevents it from sliding down?`,
+          rotateOptions("Static friction acting up the ramp.", [
+            "Kinetic friction acting down the ramp.",
+            "Gravity acting up the ramp.",
+            "Air pressure acting through the crate."
+          ], i),
+          `If the crate is at rest, static friction adjusts up to its limit to oppose the tendency to slide. Since gravity tends to pull the crate down the ramp, static friction acts up the ramp.`,
+          drawRampSVG(c)
+        );
+      });
+    }
+
+    function makeSpringQuestions() {
+      const cases = [
+        { type: "force", k: 100, x: 0.20 },
+        { type: "force", k: 250, x: 0.12 },
+        { type: "force", k: 80, x: 0.35 },
+        { type: "stretch", k: 150, force: 45 },
+        { type: "stretch", k: 300, force: 60 },
+        { type: "compare", kA: 100, xA: 0.20, kB: 200, xB: 0.10 },
+        { type: "compare", kA: 120, xA: 0.30, kB: 180, xB: 0.25 },
+        { type: "energy", k: 100, x: 0.40 },
+        { type: "energy", k: 250, x: 0.20 },
+        { type: "stiffness", kA: 80, xA: 0.30, kB: 160, xB: 0.30 }
+      ];
+
+      return cases.map((c, i) => {
+        if (c.type === "force") {
+          const force = round1(c.k * c.x);
+          return createQuestion(
+            "SPR",
+            CONCEPTS.SPRINGS,
+            i,
+            `A spring has stiffness ${c.k} N/m and is stretched ${fmt(c.x)} m. What restoring force does it produce?`,
+            numericOptionPack(force, "N", i, [0.5, 1.5, 2]),
+            `Hooke's law says F = kx. Force = ${c.k} × ${fmt(c.x)} = ${fmt(force)} N.`,
+            drawSpringSVG(c)
+          );
+        }
+
+        if (c.type === "stretch") {
+          const x = round2(c.force / c.k);
+          return createQuestion(
+            "SPR",
+            CONCEPTS.SPRINGS,
+            i,
+            `A ${c.force} N force stretches a spring with stiffness ${c.k} N/m. How far does it stretch?`,
+            numericOptionPack(x, "m", i, [0.5, 1.5, 2]),
+            `Using F = kx, displacement x = F ÷ k = ${c.force} ÷ ${c.k} = ${fmt(x)} m.`,
+            drawSpringSVG({ k: c.k, x })
+          );
+        }
+
+        if (c.type === "compare") {
+          const fA = round1(c.kA * c.xA);
+          const fB = round1(c.kB * c.xB);
+          const correct = fA > fB ? "Spring A pulls harder." : fB > fA ? "Spring B pulls harder." : "Both springs pull with equal force.";
+          return createQuestion(
+            "SPR",
+            CONCEPTS.SPRINGS,
+            i,
+            `Spring A has k=${c.kA} N/m and stretch ${fmt(c.xA)} m. Spring B has k=${c.kB} N/m and stretch ${fmt(c.xB)} m. Which pulls harder?`,
+            rotateOptions(correct, [
+              "The spring with the smaller stretch always pulls harder.",
+              "The spring with lower stiffness always pulls harder.",
+              "They cannot pull unless compressed."
+            ], i),
+            `Compare F = kx. Spring A: ${c.kA} × ${fmt(c.xA)} = ${fmt(fA)} N. Spring B: ${c.kB} × ${fmt(c.xB)} = ${fmt(fB)} N.`,
+            drawSpringSVG(c)
+          );
+        }
+
+        if (c.type === "energy") {
+          const e = round1(0.5 * c.k * c.x * c.x);
+          return createQuestion(
+            "SPR",
+            CONCEPTS.SPRINGS,
+            i,
+            `A spring with stiffness ${c.k} N/m is compressed ${fmt(c.x)} m. About how much elastic energy is stored?`,
+            numericOptionPack(e, "J", i, [0.5, 1.5, 2]),
+            `Elastic energy in a spring is ½kx². Energy = 0.5 × ${c.k} × ${fmt(c.x)}² = ${fmt(e)} J.`,
+            drawSpringSVG(c)
+          );
+        }
+
+        return createQuestion(
+          "SPR",
+          CONCEPTS.SPRINGS,
+          i,
+          `Spring A and Spring B are stretched by the same distance. Spring B has twice the stiffness of Spring A. Which spring exerts more force?`,
+          rotateOptions("Spring B exerts twice as much force.", [
+            "Spring A exerts twice as much force.",
+            "They exert equal force because stretch is equal.",
+            "Neither spring exerts force unless heated."
+          ], i),
+          `With equal stretch, Hooke's law F = kx shows force is proportional to stiffness. Twice the stiffness gives twice the force.`,
+          drawSpringSVG(c)
+        );
+      });
+    }
+
+    function makeWheelQuestions() {
+      const cases = [
+        { type: "beltOpen", mode: "open", rA: 68, rB: 42 },
+        { type: "beltCrossed", mode: "crossed", rA: 68, rB: 42 },
+        { type: "axle", wheelR: 30, axleR: 6, rA: 70, rB: 35 },
+        { type: "axle", wheelR: 24, axleR: 8, rA: 64, rB: 40 },
+        { type: "speed", rA: 80, rB: 40, rpmA: 60 },
+        { type: "speed", rA: 45, rB: 90, rpmA: 120 },
+        { type: "sameShaft", rA: 75, rB: 35 },
+        { type: "rimSpeed", rA: 30, rB: 60 },
+        { type: "beltDirection", mode: "open", rA: 60, rB: 60 },
+        { type: "beltDirection", mode: "crossed", rA: 60, rB: 60 }
+      ];
+
+      return cases.map((c, i) => {
+        if (c.type === "beltOpen" || c.type === "beltDirection") {
+          const same = c.mode === "open";
+          return createQuestion(
+            "WHL",
+            CONCEPTS.WHEELS,
+            i,
+            `${same ? "An open" : "A crossed"} belt connects Wheel A to Wheel B. If Wheel A turns clockwise, which way does Wheel B turn?`,
+            rotateOptions(same ? "Clockwise." : "Counterclockwise.", [
+              same ? "Counterclockwise." : "Clockwise.",
+              "It will not turn.",
+              "It turns randomly depending on belt color."
+            ], i),
+            `${same ? "An open belt keeps both wheels rotating in the same direction." : "A crossed belt reverses the direction between the two wheels."}`,
+            drawWheelSVG(c)
+          );
+        }
+
+        if (c.type === "beltCrossed") {
+          return createQuestion(
+            "WHL",
+            CONCEPTS.WHEELS,
+            i,
+            `A crossed belt connects two pulleys. If the driving pulley turns clockwise, how does the driven pulley rotate?`,
+            rotateOptions("Counterclockwise.", [
+              "Clockwise.",
+              "It alternates direction every turn.",
+              "It only moves if both pulleys are the same size."
+            ], i),
+            `A crossed belt reverses direction because the belt contacts opposite sides of the driven pulley.`,
+            drawWheelSVG(c)
+          );
+        }
+
+        if (c.type === "axle") {
+          const ma = round1(c.wheelR / c.axleR);
+          return createQuestion(
+            "WHL",
+            CONCEPTS.WHEELS,
+            i,
+            `A wheel-and-axle has wheel radius ${c.wheelR} cm and axle radius ${c.axleR} cm. What is the ideal force mechanical advantage?`,
+            numericOptionPack(ma, "", i, [0.5, 1.5, 2]),
+            `For a wheel-and-axle, ideal mechanical advantage is wheel radius ÷ axle radius = ${c.wheelR} ÷ ${c.axleR} = ${fmt(ma)}.`,
+            drawWheelSVG(c)
+          );
+        }
+
+        if (c.type === "speed") {
+          const rpmB = round1(c.rpmA * c.rA / c.rB);
+          return createQuestion(
+            "WHL",
+            CONCEPTS.WHEELS,
+            i,
+            `An open belt connects Pulley A radius ${c.rA} mm to Pulley B radius ${c.rB} mm. Pulley A turns at ${c.rpmA} rpm. Ignoring slip, what is Pulley B's speed?`,
+            numericOptionPack(rpmB, "rpm", i, [0.5, 1.5, 2]),
+            `Belt speed is the same at both pulleys, so angular speed is inversely proportional to radius. Pulley B speed = ${c.rpmA} × ${c.rA} ÷ ${c.rB} = ${fmt(rpmB)} rpm.`,
+            drawWheelSVG(c)
+          );
+        }
+
+        if (c.type === "sameShaft") {
+          return createQuestion(
+            "WHL",
+            CONCEPTS.WHEELS,
+            i,
+            `Two wheels of different diameters are fixed to the same shaft. How do their rotational speeds compare?`,
+            rotateOptions("They have the same rpm because they share the same shaft.", [
+              "The larger wheel has lower rpm.",
+              "The smaller wheel has lower rpm.",
+              "The wheel with more paint turns faster."
+            ], i),
+            `Objects fixed to the same shaft complete each revolution together, so they have the same angular speed or rpm, even if their rim speeds differ.`,
+            drawWheelSVG(c)
+          );
+        }
+
+        return createQuestion(
+          "WHL",
+          CONCEPTS.WHEELS,
+          i,
+          `Two wheels are fixed to the same shaft. Wheel B has twice the radius of Wheel A. Which rim moves faster?`,
+          rotateOptions("Wheel B's rim moves faster.", [
+            "Wheel A's rim moves faster.",
+            "Both rims have the same linear speed.",
+            "Neither rim moves because the shaft fixes them."
+          ], i),
+          `Same shaft means same angular speed, but rim speed equals angular speed × radius. The larger radius gives greater rim speed.`,
+          drawWheelSVG(c)
+        );
+      });
+    }
+
+    function makeStabilityQuestions() {
+      const cases = [
+        { type: "base", comYA: 150, comYB: 115, offsetB: 32 },
+        { type: "lowCOM", comYA: 170, comYB: 105, offsetB: 20 },
+        { type: "tip", offsetB: 48, comYB: 118 },
+        { type: "noTip", offsetB: 10, comYB: 130 },
+        { type: "shelf" },
+        { type: "ladder" },
+        { type: "crane", loadD: 4, counterD: 2, load: 500 },
+        { type: "crane", loadD: 3, counterD: 5, load: 700 },
+        { type: "wider" },
+        { type: "lean" }
+      ];
+
+      return cases.map((c, i) => {
+        if (c.type === "base") {
+          return createQuestion(
+            "STB",
+            CONCEPTS.STABILITY,
+            i,
+            `Object A has a wide base. Object B is taller and narrower. Which is generally more stable against tipping?`,
+            rotateOptions("Object A, because the wider base gives more room before the center of mass passes outside it.", [
+              "Object B, because taller objects are always more stable.",
+              "Both are equally stable regardless of base width.",
+              "The object with the smaller drawing is always more stable."
+            ], i),
+            `An object tips when the vertical line through its center of mass falls outside the support base. A wider base makes that less likely.`,
+            drawStabilitySVG(c)
+          );
+        }
+
+        if (c.type === "lowCOM") {
+          return createQuestion(
+            "STB",
+            CONCEPTS.STABILITY,
+            i,
+            `Two carts have the same base width. Cart A carries heavy items low. Cart B carries the same heavy items high. Which is more stable?`,
+            rotateOptions("Cart A, because a lower center of mass improves stability.", [
+              "Cart B, because a higher center of mass improves stability.",
+              "Both are equally stable because mass is the same.",
+              "The cart with taller wheels is always more stable."
+            ], i),
+            `A lower center of mass reduces the tipping tendency because the center of mass stays within the support base over a larger range of tilt.`,
+            drawStabilitySVG(c)
+          );
+        }
+
+        if (c.type === "tip") {
+          return createQuestion(
+            "STB",
+            CONCEPTS.STABILITY,
+            i,
+            `The vertical line from an object's center of mass falls outside its base. What is likely to happen?`,
+            rotateOptions("It will tip over.", [
+              "It becomes more stable.",
+              "Its weight becomes zero.",
+              "It slides upward."
+            ], i),
+            `If the center of mass projection lies outside the support base, gravity creates a turning moment that tips the object.`,
+            drawStabilitySVG(c)
+          );
+        }
+
+        if (c.type === "noTip") {
+          return createQuestion(
+            "STB",
+            CONCEPTS.STABILITY,
+            i,
+            `The vertical line from an object's center of mass falls within its base. What does that indicate?`,
+            rotateOptions("It is stable against tipping in that position.", [
+              "It must tip immediately.",
+              "It has no weight.",
+              "It cannot experience friction."
+            ], i),
+            `When the center of mass projection remains inside the support base, the object's weight does not create a tipping moment about the edge.`,
+            drawStabilitySVG(c)
+          );
+        }
+
+        if (c.type === "shelf") {
+          return createQuestion(
+            "STB",
+            CONCEPTS.STABILITY,
+            i,
+            `A tall storage shelf must hold heavy boxes. Where should the heaviest boxes go to reduce tipping risk?`,
+            rotateOptions("On the lowest shelves.", [
+              "On the highest shelves.",
+              "Only on the left side.",
+              "Balanced on the front edge."
+            ], i),
+            `Placing heavy items low lowers the overall center of mass, making the shelf more stable.`,
+            drawStabilitySVG(c)
+          );
+        }
+
+        if (c.type === "ladder") {
+          return createQuestion(
+            "STB",
+            CONCEPTS.STABILITY,
+            i,
+            `A ladder is leaned against a wall at a very steep angle, almost vertical. Why can this be risky?`,
+            rotateOptions("The base can slip because the support geometry gives little horizontal stability.", [
+              "Gravity stops acting on the ladder.",
+              "The ladder becomes weightless.",
+              "The wall pushes it downward only."
+            ], i),
+            `A ladder needs a stable base and proper contact forces. If the base is too close to the wall, small disturbances can move the center of mass projection and cause slipping or tipping.`,
+            drawStabilitySVG(c)
+          );
+        }
+
+        if (c.type === "crane") {
+          const counter = round1(c.load * c.loadD / c.counterD);
+          return createQuestion(
+            "STB",
+            CONCEPTS.STABILITY,
+            i,
+            `A crane holds a ${c.load} N load ${c.loadD} m from the pivot. A counterweight is ${c.counterD} m on the other side. What counterweight balances the load?`,
+            numericOptionPack(counter, "N", i, [0.5, 1.5, 2]),
+            `Balance requires equal moments. Counterweight × ${c.counterD} = ${c.load} × ${c.loadD}. Counterweight = ${c.load} × ${c.loadD} ÷ ${c.counterD} = ${fmt(counter)} N.`,
+            drawStabilitySVG(c)
+          );
+        }
+
+        if (c.type === "wider") {
+          return createQuestion(
+            "STB",
+            CONCEPTS.STABILITY,
+            i,
+            `Why do many heavy machines have wide support legs or outriggers?`,
+            rotateOptions("They widen the support base, reducing the chance of tipping.", [
+              "They make the machine lighter.",
+              "They remove the need for friction.",
+              "They increase gravity."
+            ], i),
+            `Outriggers increase base width. A wider base allows the center of mass projection to stay within the support area under larger loads or tilts.`,
+            drawStabilitySVG(c)
+          );
+        }
+
+        return createQuestion(
+          "STB",
+          CONCEPTS.STABILITY,
+          i,
+          `A tall object is slowly tilted. At what point does it begin to fall over by itself?`,
+          rotateOptions("When its center of mass projection passes beyond the edge of its base.", [
+            "When its top reaches exactly 45°.",
+            "When its color changes.",
+            "When friction becomes infinite."
+          ], i),
+          `The tipping point occurs when the vertical line through the center of mass passes outside the base. Then gravity creates a moment that continues the rotation.`,
+          drawStabilitySVG(c)
+        );
+      });
+    }
+
+    function makeEnergyQuestions() {
+      const cases = [
+        { type: "work", force: 80, distance: 5 },
+        { type: "work", force: 120, distance: 3 },
+        { type: "power", force: 100, distance: 6, time: 4 },
+        { type: "power", force: 200, distance: 5, time: 10 },
+        { type: "sameWork", load: 300, height: 2 },
+        { type: "wedge" },
+        { type: "screw" },
+        { type: "pressure", force: 200, areaA: 5, areaB: 20 },
+        { type: "energyHeight", weight: 500, height: 3 },
+        { type: "tradeoff", force: 60, distance: 10 }
+      ];
+
+      return cases.map((c, i) => {
+        if (c.type === "work") {
+          const work = c.force * c.distance;
+          return createQuestion(
+            "ENR",
+            CONCEPTS.ENERGY,
+            i,
+            `A crate is pushed with ${c.force} N of force for ${c.distance} m in the direction of motion. How much work is done?`,
+            numericOptionPack(work, "J", i, [0.5, 1.5, 2]),
+            `Work = force × distance = ${c.force} × ${c.distance} = ${work} J.`,
+            drawEnergySVG(c)
+          );
+        }
+
+        if (c.type === "power") {
+          const work = c.force * c.distance;
+          const power = round1(work / c.time);
+          return createQuestion(
+            "ENR",
+            CONCEPTS.ENERGY,
+            i,
+            `A motor applies ${c.force} N over ${c.distance} m in ${c.time} s. What average power is delivered?`,
+            numericOptionPack(power, "W", i, [0.5, 1.5, 2]),
+            `First find work: ${c.force} × ${c.distance} = ${work} J. Power = work ÷ time = ${work} ÷ ${c.time} = ${fmt(power)} W.`,
+            drawEnergySVG(c)
+          );
+        }
+
+        if (c.type === "sameWork") {
+          return createQuestion(
+            "ENR",
+            CONCEPTS.ENERGY,
+            i,
+            `A ${c.load} N load is lifted vertically by ${c.height} m. A pulley makes the lift easier but requires pulling more rope. Ignoring friction, how does total work compare?`,
+            rotateOptions("The total work is the same, about load × height.", [
+              "The pulley removes all work.",
+              "The pulley doubles the required work even without friction.",
+              "The work depends only on rope color."
+            ], i),
+            `Simple machines can reduce force, but they increase distance. Ignoring friction, energy is conserved, so the ideal work remains load × height.`,
+            drawEnergySVG(c)
+          );
+        }
+
+        if (c.type === "wedge") {
+          return createQuestion(
+            "ENR",
+            CONCEPTS.ENERGY,
+            i,
+            `Why can a sharp wedge split material with less applied force than a blunt wedge?`,
+            rotateOptions("It spreads the input work over a longer sloped path and concentrates force at a small edge.", [
+              "It creates energy from nothing.",
+              "It removes friction entirely.",
+              "It works only because it is heavier."
+            ], i),
+            `A wedge is a moving inclined plane. A sharper wedge usually has a longer slope relative to thickness, trading distance for force and concentrating pressure near the edge.`,
+            drawEnergySVG(c)
+          );
+        }
+
+        if (c.type === "screw") {
+          return createQuestion(
+            "ENR",
+            CONCEPTS.ENERGY,
+            i,
+            `A screw moves forward a small distance with each full turn. Why can it produce a large pushing force?`,
+            rotateOptions("It trades a long turning distance for a small forward distance.", [
+              "It cancels gravity.",
+              "It has no friction in real use.",
+              "It only works when pulled, not turned."
+            ], i),
+            `A screw is like an inclined plane wrapped around a cylinder. Turning through a large circular distance creates a small forward motion, increasing force in ideal terms.`,
+            drawEnergySVG(c)
+          );
+        }
+
+        if (c.type === "pressure") {
+          const pA = round1(c.force / c.areaA);
+          const pB = round1(c.force / c.areaB);
+          return createQuestion(
+            "ENR",
+            CONCEPTS.ENERGY,
+            i,
+            `The same ${c.force} N force is applied through Tool A with area ${c.areaA} cm² and Tool B with area ${c.areaB} cm². Which produces greater pressure?`,
+            rotateOptions(`Tool A, because ${c.force} ÷ ${c.areaA} = ${fmt(pA)} N/cm².`, [
+              `Tool B, because ${c.force} ÷ ${c.areaB} = ${fmt(pB)} N/cm².`,
+              "Both produce the same pressure because force is the same.",
+              "Neither produces pressure unless moving."
+            ], i),
+            `Pressure = force ÷ area. Smaller contact area gives greater pressure for the same force. Tool A has the smaller area, so it produces the greater pressure.`,
+            drawEnergySVG(c)
+          );
+        }
+
+        if (c.type === "energyHeight") {
+          const energy = c.weight * c.height;
+          return createQuestion(
+            "ENR",
+            CONCEPTS.ENERGY,
+            i,
+            `A ${c.weight} N object is raised ${c.height} m. How much gravitational potential energy is added?`,
+            numericOptionPack(energy, "J", i, [0.5, 1.5, 2]),
+            `For weight given in newtons, gravitational potential energy gained = weight × height = ${c.weight} × ${c.height} = ${energy} J.`,
+            drawEnergySVG(c)
+          );
+        }
+
+        return createQuestion(
+          "ENR",
+          CONCEPTS.ENERGY,
+          i,
+          `A machine lets you apply only ${c.force} N, but you must move the handle ${c.distance} m. What principle is being used?`,
+          rotateOptions("Trading greater input distance for lower input force.", [
+            "Creating extra energy from the machine.",
+            "Making work disappear.",
+            "Increasing force without changing distance or energy."
+          ], i),
+          `Ideal machines conserve work. Reducing input force usually means increasing input distance.`,
+          drawEnergySVG(c)
+        );
+      });
+    }
+
+    const questionBank = [
+      ...makeLeverQuestions(),
+      ...makeGearQuestions(),
+      ...makePulleyQuestions(),
+      ...makeFluidQuestions(),
+      ...makeInertiaQuestions(),
+      ...makeRampQuestions(),
+      ...makeSpringQuestions(),
+      ...makeWheelQuestions(),
+      ...makeStabilityQuestions(),
+      ...makeEnergyQuestions()
+    ];
+
+    const state = {
+      activeQuestions: [],
+      currentIndex: 0,
+      selectedAnswers: [],
+      timeTotal: 0,
+      timeRemaining: 0,
+      timerId: null,
+      timedOut: false
+    };
+
+    const quizArea = document.getElementById("quizArea");
+    const finalArea = document.getElementById("finalArea");
+    const conceptFilter = document.getElementById("conceptFilter");
+    const questionCount = document.getElementById("questionCount");
+    const timerMode = document.getElementById("timerMode");
+    const orderMode = document.getElementById("orderMode");
+    const progressBar = document.getElementById("progressBar");
+    const timerWrap = document.getElementById("timerWrap");
+    const timerBar = document.getElementById("timerBar");
+    const conceptBadge = document.getElementById("conceptBadge");
+    const timerBadge = document.getElementById("timerBadge");
+    const questionCounter = document.getElementById("questionCounter");
+    const questionId = document.getElementById("questionId");
+    const questionText = document.getElementById("questionText");
+    const diagram = document.getElementById("diagram");
+    const optionsEl = document.getElementById("options");
+    const explanation = document.getElementById("explanation");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const finalRestartBtn = document.getElementById("finalRestartBtn");
+    const finalBadge = document.getElementById("finalBadge");
+    const finalScore = document.getElementById("finalScore");
+    const finalMessage = document.getElementById("finalMessage");
+    const bankSize = document.getElementById("bankSize");
+    const answeredCount = document.getElementById("answeredCount");
+    const correctCount = document.getElementById("correctCount");
+    const accuracy = document.getElementById("accuracy");
+    const timeLeft = document.getElementById("timeLeft");
+    const conceptBreakdown = document.getElementById("conceptBreakdown");
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatTime(seconds) {
+      if (!seconds || seconds < 0) return "00:00";
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function populateControls() {
+      const concepts = ["All concepts", ...Object.values(CONCEPTS)];
+
+      conceptFilter.innerHTML = concepts
+        .map(value => `<option value="${value}">${value}</option>`)
+        .join("");
+
+      questionCount.innerHTML = [10, 20, 30, 50, 100]
+        .map(n => `<option value="${n}" ${n === 20 ? "selected" : ""}>${n === 100 ? "All 100 questions" : n + " questions"}</option>`)
+        .join("");
+    }
+
+    function getFilteredQuestions() {
+      const concept = conceptFilter.value;
+      const base = concept === "All concepts"
+        ? questionBank
+        : questionBank.filter(q => q.concept === concept);
+
+      const ordered = orderMode.value === "ordered" ? [...base] : shuffle(base);
+      const desiredCount = Number(questionCount.value);
+
+      return ordered.slice(0, Math.min(desiredCount, ordered.length));
+    }
+
+    function startQuiz() {
+      clearInterval(state.timerId);
+
+      state.activeQuestions = getFilteredQuestions();
+      state.currentIndex = 0;
+      state.selectedAnswers = Array(state.activeQuestions.length).fill(null);
+      state.timedOut = false;
+
+      const secondsPerQuestion = Number(timerMode.value);
+      state.timeTotal = secondsPerQuestion > 0 ? state.activeQuestions.length * secondsPerQuestion : 0;
+      state.timeRemaining = state.timeTotal;
+
+      finalArea.classList.add("hidden");
+      quizArea.classList.remove("hidden");
+
+      if (state.timeTotal > 0) {
+        timerWrap.classList.remove("hidden");
+        state.timerId = setInterval(tickTimer, 1000);
+      } else {
+        timerWrap.classList.add("hidden");
+      }
+
+      renderQuestion();
+      renderStats();
+      renderTimer();
+    }
+
+    function tickTimer() {
+      if (state.timeTotal <= 0) return;
+
+      state.timeRemaining -= 1;
+      renderTimer();
+
+      if (state.timeRemaining <= 0) {
+        state.timeRemaining = 0;
+        state.timedOut = true;
+        clearInterval(state.timerId);
+        showFinal();
+      }
+    }
+
+    function renderTimer() {
+      if (state.timeTotal > 0) {
+        const pct = Math.max(0, (state.timeRemaining / state.timeTotal) * 100);
+        timerBar.style.width = `${pct}%`;
+        timerBadge.textContent = `⏱ ${formatTime(state.timeRemaining)}`;
+        timeLeft.textContent = formatTime(state.timeRemaining);
+      } else {
+        timerBar.style.width = "100%";
+        timerBadge.textContent = "Untimed";
+        timeLeft.textContent = "Untimed";
+      }
+    }
+
+    function renderQuestion() {
+      if (state.activeQuestions.length === 0) return;
+
+      const q = state.activeQuestions[state.currentIndex];
+      const selected = state.selectedAnswers[state.currentIndex];
+      const answered = selected !== null;
+      const progress = ((state.currentIndex + 1) / state.activeQuestions.length) * 100;
+
+      progressBar.style.width = `${progress}%`;
+      conceptBadge.textContent = q.concept;
+      questionCounter.textContent = `Question ${state.currentIndex + 1} of ${state.activeQuestions.length}`;
+      questionId.textContent = q.id;
+      questionText.textContent = q.questionText;
+      diagram.innerHTML = q.svgString;
+
+      optionsEl.innerHTML = "";
+
+      q.options.forEach((option, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.disabled = answered;
+
+        if (answered) {
+          if (index === q.correctOptionIndex) {
+            btn.classList.add(selected === index ? "correct" : "reveal-correct");
+          }
+
+          if (selected === index && selected !== q.correctOptionIndex) {
+            btn.classList.add("incorrect");
+          }
+        }
+
+        const letterSpan = document.createElement("span");
+        letterSpan.className = "option-letter";
+        letterSpan.textContent = letters[index];
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = option;
+
+        btn.appendChild(letterSpan);
+        btn.appendChild(textSpan);
+        btn.addEventListener("click", () => selectAnswer(index));
+
+        optionsEl.appendChild(btn);
+      });
+
+      if (answered) {
+        explanation.classList.remove("hidden");
+        const isCorrect = selected === q.correctOptionIndex;
+        explanation.innerHTML = `<strong>${isCorrect ? "Correct." : "Not quite."}</strong>${q.explanation}`;
+      } else {
+        explanation.classList.add("hidden");
+        explanation.innerHTML = "";
+      }
+
+      prevBtn.disabled = state.currentIndex === 0;
+      nextBtn.textContent = state.currentIndex === state.activeQuestions.length - 1 ? "Finish Quiz" : "Next Question";
+      nextBtn.disabled = !answered;
+
+      renderStats();
+      renderTimer();
+    }
+
+    function selectAnswer(index) {
+      if (state.selectedAnswers[state.currentIndex] !== null) return;
+
+      state.selectedAnswers[state.currentIndex] = index;
+      renderQuestion();
+    }
+
+    function goNext() {
+      if (state.selectedAnswers[state.currentIndex] === null) return;
+
+      if (state.currentIndex < state.activeQuestions.length - 1) {
+        state.currentIndex += 1;
+        renderQuestion();
+      } else {
+        showFinal();
+      }
+    }
+
+    function goPrev() {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        renderQuestion();
+      }
+    }
+
+    function getScore() {
+      return state.selectedAnswers.reduce((total, answer, idx) => {
+        return total + (answer === state.activeQuestions[idx].correctOptionIndex ? 1 : 0);
+      }, 0);
+    }
+
+    function renderStats() {
+      const answered = state.selectedAnswers.filter(answer => answer !== null).length;
+      const correct = getScore();
+      const rate = answered === 0 ? 0 : Math.round((correct / answered) * 100);
+
+      bankSize.textContent = questionBank.length;
+      answeredCount.textContent = answered;
+      correctCount.textContent = correct;
+      accuracy.textContent = `${rate}%`;
+    }
+
+    function showFinal() {
+      clearInterval(state.timerId);
+
+      const correct = getScore();
+      const total = state.activeQuestions.length;
+      const answered = state.selectedAnswers.filter(answer => answer !== null).length;
+      const pct = total === 0 ? 0 : Math.round((correct / total) * 100);
+
+      finalBadge.textContent = state.timedOut ? "Time is up" : "Quiz complete";
+      finalScore.textContent = `${correct}/${total}`;
+
+      if (state.timedOut) {
+        finalMessage.textContent = `Time expired. You answered ${answered} of ${total} questions and scored ${pct}%. Restart with a longer timer or filter one concept at a time.`;
+      } else if (pct >= 85) {
+        finalMessage.textContent = `Excellent work: ${pct}% accuracy. You are applying the core mechanical principles consistently.`;
+      } else if (pct >= 65) {
+        finalMessage.textContent = `Good progress: ${pct}% accuracy. Review the explanations for missed questions, then repeat the set.`;
+      } else {
+        finalMessage.textContent = `You scored ${pct}%. Focus on one concept filter at a time, then return to the mixed quiz.`;
+      }
+
+      quizArea.classList.add("hidden");
+      finalArea.classList.remove("hidden");
+
+      renderStats();
+      renderTimer();
+    }
+
+    function renderBreakdown() {
+      const counts = Object.values(CONCEPTS).map(concept => ({
+        concept,
+        count: questionBank.filter(q => q.concept === concept).length
+      }));
+
+      conceptBreakdown.innerHTML = counts
+        .map(item => `<div class="concept-chip"><span>${item.concept}</span><strong>${item.count}</strong></div>`)
+        .join("");
+    }
+
+    conceptFilter.addEventListener("change", startQuiz);
+    questionCount.addEventListener("change", startQuiz);
+    timerMode.addEventListener("change", startQuiz);
+    orderMode.addEventListener("change", startQuiz);
+    restartBtn.addEventListener("click", startQuiz);
+    finalRestartBtn.addEventListener("click", startQuiz);
+    nextBtn.addEventListener("click", goNext);
+    prevBtn.addEventListener("click", goPrev);
+
+    populateControls();
+    renderBreakdown();
+    startQuiz();
+  </script>
+</body>
+</html>
